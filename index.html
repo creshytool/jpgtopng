@@ -1,0 +1,543 @@
+<!-- ============================================================
+     PNG to JPG Converter — Advanced Multi-Format Edition
+     Paste this ENTIRE block into an Elementor "HTML" widget.
+     No external setup needed. Works fully client-side (browser).
+     ============================================================ -->
+<style>
+  #pjc-widget, #pjc-widget * { box-sizing: border-box; }
+  #pjc-widget {
+    --primary: #0ea5e9;
+    --primary-dark: #0284c7;
+    --success: #10b981;
+    --success-dark: #059669;
+    --danger: #ef4444;
+    --heading-color: #0f172a;
+    --bg: #f0f9ff;
+    --border: #7dd3fc;
+    --text-muted: #64748b;
+
+    max-width: 720px;
+    width: 100%;
+    margin: 20px auto;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+    border: 1px solid #e0f2fe;
+    text-align: center;
+  }
+
+  #pjc-widget h3,
+  #pjc-widget h3 * {
+    margin-top: 0;
+    margin-bottom: 6px;
+    color: var(--heading-color) !important;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  #pjc-widget .pjc-sub {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+  }
+
+  #pjc-widget .pjc-upload {
+    border: 2px dashed var(--border);
+    padding: 34px 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    cursor: pointer;
+    margin-bottom: 18px;
+    transition: 0.25s;
+  }
+  #pjc-widget .pjc-upload:hover,
+  #pjc-widget .pjc-upload.pjc-drag {
+    border-color: var(--primary);
+    background: #e0f2fe;
+  }
+  #pjc-widget .pjc-upload p { margin: 4px 0; font-size: 14px; color: #334155; }
+  #pjc-widget .pjc-upload small { color: var(--text-muted); font-size: 12px; }
+
+  #pjc-widget .pjc-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  #pjc-widget .pjc-field { display: flex; flex-direction: column; gap: 6px; }
+  #pjc-widget .pjc-field.pjc-full { grid-column: 1 / -1; }
+  #pjc-widget label.pjc-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #pjc-widget select, #pjc-widget input[type="number"] {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 13px;
+    background: #fff;
+    width: 100%;
+  }
+  #pjc-widget input[type="range"] { width: 100%; accent-color: var(--primary); }
+  #pjc-widget input[type="color"] {
+    width: 100%;
+    height: 34px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 2px;
+    background: #fff;
+  }
+  #pjc-widget .pjc-checkrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #334155;
+  }
+  #pjc-widget .pjc-checkrow input { accent-color: var(--primary); width: 16px; height: 16px; }
+  #pjc-widget .pjc-bg-row { display: flex; align-items: center; gap: 8px; }
+  #pjc-widget .pjc-bg-row input[type="color"] { flex: 0 0 46px; }
+  #pjc-widget .pjc-bg-row select { flex: 1; }
+
+  #pjc-widget .pjc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  #pjc-widget .pjc-btn {
+    background: var(--primary);
+    color: #fff !important;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+  #pjc-widget .pjc-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  #pjc-widget .pjc-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  #pjc-widget .pjc-btn.pjc-success { background: var(--success); }
+  #pjc-widget .pjc-btn.pjc-success:hover { background: var(--success-dark); }
+  #pjc-widget .pjc-btn.pjc-ghost {
+    background: #fff;
+    color: var(--danger) !important;
+    border: 1.5px solid var(--danger);
+  }
+  #pjc-widget .pjc-btn.pjc-ghost:hover { background: #fef2f2; }
+
+  #pjc-widget .pjc-progress-wrap {
+    display: none;
+    background: #e2e8f0;
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  #pjc-widget .pjc-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.2s;
+  }
+
+  #pjc-widget .pjc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  #pjc-widget .pjc-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    background: #fff;
+    text-align: left;
+    font-size: 12px;
+  }
+  #pjc-widget .pjc-card img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 0 0/14px 14px;
+  }
+  #pjc-widget .pjc-card .pjc-name {
+    font-weight: 700;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  #pjc-widget .pjc-card .pjc-size { color: var(--text-muted); margin-bottom: 8px; }
+  #pjc-widget .pjc-card .pjc-size b.pjc-saved { color: var(--success-dark); }
+  #pjc-widget .pjc-card a.pjc-dl {
+    display: block;
+    text-align: center;
+    background: var(--success);
+    color: #fff !important;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  #pjc-widget .pjc-card a.pjc-dl:hover { background: var(--success-dark); }
+  #pjc-widget .pjc-card .pjc-err { color: var(--danger); font-weight: 700; }
+
+  #pjc-widget .pjc-summary {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 16px;
+  }
+  #pjc-widget .pjc-summary b { color: #1e293b; }
+
+  @media (max-width: 480px) {
+    #pjc-widget { padding: 20px 14px; border-radius: 12px; }
+    #pjc-widget .pjc-options { grid-template-columns: 1fr; }
+    #pjc-widget .pjc-btn { width: 100%; justify-content: center; }
+    #pjc-widget .pjc-actions { flex-direction: column; }
+  }
+</style>
+
+<div id="pjc-widget">
+  <h3>PNG to JPG Converter</h3>
+  <p class="pjc-sub">Convert images between JPG, PNG &amp; WEBP — batch, resize &amp; compress, instantly in your browser.</p>
+
+  <div class="pjc-upload" id="pjcUploadArea">
+    <p id="pjcUploadText">📁 Click or drag &amp; drop images here</p>
+    <small>Supports PNG, JPG, WEBP, GIF, BMP — multiple files allowed</small>
+    <input type="file" id="pjcFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple style="display:none">
+  </div>
+
+  <div class="pjc-options">
+    <div class="pjc-field">
+      <label class="pjc-label">Output format</label>
+      <select id="pjcFormat">
+        <option value="image/jpeg" selected>JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WEBP</option>
+      </select>
+    </div>
+
+    <div class="pjc-field">
+      <label class="pjc-label">Quality <span id="pjcQualityVal">80%</span></label>
+      <input type="range" id="pjcQuality" min="0.1" max="1.0" step="0.05" value="0.8">
+    </div>
+
+    <div class="pjc-field pjc-full">
+      <label class="pjc-label">Background fill (used only when flattening transparency for JPG)</label>
+      <div class="pjc-bg-row">
+        <input type="color" id="pjcBgColor" value="#ffffff">
+        <select id="pjcBgPreset">
+          <option value="#ffffff">White</option>
+          <option value="#000000">Black</option>
+          <option value="transparent">Keep transparent (PNG/WEBP only)</option>
+          <option value="custom">Custom (use color picker)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pjc-field">
+      <label class="pjc-label">
+        <span class="pjc-checkrow"><input type="checkbox" id="pjcResizeToggle"> Resize images</span>
+      </label>
+      <div style="display:flex; gap:8px;">
+        <input type="number" id="pjcWidth" placeholder="Width px" min="1" disabled>
+        <input type="number" id="pjcHeight" placeholder="Height px" min="1" disabled>
+      </div>
+    </div>
+
+    <div class="pjc-field">
+      <label class="pjc-label">&nbsp;</label>
+      <div class="pjc-checkrow">
+        <input type="checkbox" id="pjcAspectLock" checked>
+        <label for="pjcAspectLock">Lock aspect ratio</label>
+      </div>
+      <div class="pjc-checkrow">
+        <input type="checkbox" id="pjcRename">
+        <label for="pjcRename">Add prefix to file names</label>
+      </div>
+      <input type="text" id="pjcPrefix" placeholder="e.g. converted_" style="display:none; margin-top:4px;">
+    </div>
+  </div>
+
+  <div class="pjc-actions">
+    <button class="pjc-btn" id="pjcConvertBtn">Convert Images 🔄</button>
+    <button class="pjc-btn pjc-success" id="pjcZipBtn" style="display:none;">Download All (ZIP) ⬇️</button>
+    <button class="pjc-btn pjc-ghost" id="pjcClearBtn" style="display:none;">Clear All ✖</button>
+  </div>
+
+  <div class="pjc-progress-wrap" id="pjcProgressWrap">
+    <div class="pjc-progress-bar" id="pjcProgressBar"></div>
+  </div>
+
+  <div class="pjc-summary" id="pjcSummary"></div>
+  <div class="pjc-grid" id="pjcGrid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function () {
+  const root = document.getElementById('pjc-widget');
+  const uploadArea = root.querySelector('#pjcUploadArea');
+  const uploadText = root.querySelector('#pjcUploadText');
+  const fileInput = root.querySelector('#pjcFileInput');
+  const formatSel = root.querySelector('#pjcFormat');
+  const qualityInput = root.querySelector('#pjcQuality');
+  const qualityVal = root.querySelector('#pjcQualityVal');
+  const bgColor = root.querySelector('#pjcBgColor');
+  const bgPreset = root.querySelector('#pjcBgPreset');
+  const resizeToggle = root.querySelector('#pjcResizeToggle');
+  const widthInput = root.querySelector('#pjcWidth');
+  const heightInput = root.querySelector('#pjcHeight');
+  const aspectLock = root.querySelector('#pjcAspectLock');
+  const renameToggle = root.querySelector('#pjcRename');
+  const prefixInput = root.querySelector('#pjcPrefix');
+  const convertBtn = root.querySelector('#pjcConvertBtn');
+  const zipBtn = root.querySelector('#pjcZipBtn');
+  const clearBtn = root.querySelector('#pjcClearBtn');
+  const progressWrap = root.querySelector('#pjcProgressWrap');
+  const progressBar = root.querySelector('#pjcProgressBar');
+  const summary = root.querySelector('#pjcSummary');
+  const grid = root.querySelector('#pjcGrid');
+
+  let queue = [];   // { file, img, origSize }
+  let results = []; // { name, blob, dataUrl, origSize, newSize, error }
+
+  const extFor = (mime) => mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+
+  uploadArea.addEventListener('click', () => fileInput.click());
+  ['dragenter', 'dragover'].forEach(evt =>
+    uploadArea.addEventListener(evt, (e) => { e.preventDefault(); uploadArea.classList.add('pjc-drag'); })
+  );
+  ['dragleave', 'drop'].forEach(evt =>
+    uploadArea.addEventListener(evt, (e) => { e.preventDefault(); uploadArea.classList.remove('pjc-drag'); })
+  );
+  uploadArea.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files.length) loadFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', (e) => loadFiles(e.target.files));
+
+  qualityInput.addEventListener('input', () => {
+    qualityVal.textContent = Math.round(qualityInput.value * 100) + '%';
+  });
+
+  bgPreset.addEventListener('change', () => {
+    if (bgPreset.value === 'custom') return;
+    if (bgPreset.value !== 'transparent') bgColor.value = bgPreset.value;
+  });
+
+  resizeToggle.addEventListener('change', () => {
+    widthInput.disabled = !resizeToggle.checked;
+    heightInput.disabled = !resizeToggle.checked;
+  });
+
+  renameToggle.addEventListener('change', () => {
+    prefixInput.style.display = renameToggle.checked ? 'block' : 'none';
+  });
+
+  let lockRatioValue = null;
+  widthInput.addEventListener('input', () => {
+    if (aspectLock.checked && lockRatioValue && widthInput.value) {
+      heightInput.value = Math.round(widthInput.value / lockRatioValue);
+    }
+  });
+  heightInput.addEventListener('input', () => {
+    if (aspectLock.checked && lockRatioValue && heightInput.value) {
+      widthInput.value = Math.round(heightInput.value * lockRatioValue);
+    }
+  });
+
+  function loadFiles(fileList) {
+    const valid = Array.from(fileList).filter(f => /^image\/(png|jpeg|jpg|webp|gif|bmp)$/.test(f.type));
+    if (!valid.length) { alert('Please choose valid image files (PNG, JPG, WEBP, GIF, BMP).'); return; }
+
+    let loaded = 0;
+    valid.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          queue.push({ file, img, origSize: file.size });
+          if (!lockRatioValue) lockRatioValue = img.width / img.height;
+          loaded++;
+          if (loaded === valid.length) {
+            uploadText.textContent = `✅ ${queue.length} image(s) ready`;
+          }
+        };
+        img.onerror = () => { loaded++; };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  clearBtn.addEventListener('click', () => {
+    queue = [];
+    results = [];
+    lockRatioValue = null;
+    uploadText.textContent = '📁 Click or drag & drop images here';
+    grid.innerHTML = '';
+    summary.textContent = '';
+    zipBtn.style.display = 'none';
+    clearBtn.style.display = 'none';
+    fileInput.value = '';
+    widthInput.value = '';
+    heightInput.value = '';
+  });
+
+  convertBtn.addEventListener('click', async () => {
+    if (!queue.length) { alert('Please upload at least one image first.'); return; }
+
+    convertBtn.disabled = true;
+    progressWrap.style.display = 'block';
+    progressBar.style.width = '0%';
+    grid.innerHTML = '';
+    results = [];
+
+    const outMime = formatSel.value;
+    const quality = parseFloat(qualityInput.value);
+    const doResize = resizeToggle.checked;
+    const wantW = parseInt(widthInput.value, 10) || null;
+    const wantH = parseInt(heightInput.value, 10) || null;
+    const fillMode = bgPreset.value === 'transparent' ? 'transparent' : bgColor.value;
+    const prefix = renameToggle.checked ? (prefixInput.value || 'converted_') : '';
+
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      try {
+        const canvas = document.createElement('canvas');
+        let w = item.img.width, h = item.img.height;
+        if (doResize && (wantW || wantH)) {
+          w = wantW || Math.round(wantH * (item.img.width / item.img.height));
+          h = wantH || Math.round(wantW * (item.img.height / item.img.width));
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        const supportsAlpha = outMime !== 'image/jpeg';
+        if (!supportsAlpha || fillMode !== 'transparent') {
+          ctx.fillStyle = (outMime === 'image/jpeg' && fillMode === 'transparent') ? '#ffffff' : (fillMode === 'transparent' ? '#ffffff' : fillMode);
+          if (!supportsAlpha || fillMode !== 'transparent') ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(item.img, 0, 0, w, h);
+
+        const dataUrl = canvas.toDataURL(outMime, quality);
+        const blob = await (await fetch(dataUrl)).blob();
+
+        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+        const outName = `${prefix}${baseName}.${extFor(outMime)}`;
+
+        results.push({
+          name: outName,
+          blob,
+          dataUrl,
+          origSize: item.origSize,
+          newSize: blob.size,
+          error: null
+        });
+      } catch (err) {
+        results.push({ name: item.file.name, error: 'Conversion failed: ' + err.message, origSize: item.origSize });
+      }
+      progressBar.style.width = Math.round(((i + 1) / queue.length) * 100) + '%';
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    renderResults();
+    convertBtn.disabled = false;
+    setTimeout(() => { progressWrap.style.display = 'none'; }, 500);
+  });
+
+  function renderResults() {
+    grid.innerHTML = '';
+    let totalOrig = 0, totalNew = 0, okCount = 0;
+
+    results.forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'pjc-card';
+
+      if (r.error) {
+        card.innerHTML = `<div class="pjc-name">${escapeHtml(r.name)}</div><div class="pjc-err">${escapeHtml(r.error)}</div>`;
+      } else {
+        totalOrig += r.origSize;
+        totalNew += r.newSize;
+        okCount++;
+        const origKB = (r.origSize / 1024).toFixed(1);
+        const newKB = (r.newSize / 1024).toFixed(1);
+        const diff = r.origSize > 0 ? Math.round((1 - r.newSize / r.origSize) * 100) : 0;
+        const savedLabel = diff > 0 ? `<b class="pjc-saved">-${diff}%</b>` : `<b>${Math.abs(diff)}% larger</b>`;
+
+        card.innerHTML = `
+          <img src="${r.dataUrl}" alt="${escapeHtml(r.name)}">
+          <div class="pjc-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
+          <div class="pjc-size">${origKB}KB → ${newKB}KB ${savedLabel}</div>
+          <a class="pjc-dl" href="${r.dataUrl}" download="${escapeHtml(r.name)}">Download ⬇️</a>
+        `;
+      }
+      grid.appendChild(card);
+    });
+
+    if (okCount > 0) {
+      const origMB = (totalOrig / 1024 / 1024).toFixed(2);
+      const newMB = (totalNew / 1024 / 1024).toFixed(2);
+      const savedPct = totalOrig > 0 ? Math.round((1 - totalNew / totalOrig) * 100) : 0;
+      summary.innerHTML = `<b>${okCount}</b> image(s) converted &nbsp;|&nbsp; Total: <b>${origMB}MB → ${newMB}MB</b> &nbsp;|&nbsp; Saved: <b>${savedPct}%</b>`;
+      zipBtn.style.display = 'inline-flex';
+    } else {
+      summary.textContent = 'No images could be converted.';
+      zipBtn.style.display = 'none';
+    }
+    clearBtn.style.display = 'inline-flex';
+  }
+
+  zipBtn.addEventListener('click', async () => {
+    if (typeof JSZip === 'undefined') { alert('ZIP library failed to load. Please check your internet connection.'); return; }
+    const zip = new JSZip();
+    let added = 0;
+    results.forEach(r => {
+      if (!r.error) { zip.file(r.name, r.blob); added++; }
+    });
+    if (!added) return;
+    zipBtn.disabled = true;
+    zipBtn.textContent = 'Zipping...';
+    const content = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(content);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'converted_images.zip';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    zipBtn.disabled = false;
+    zipBtn.textContent = 'Download All (ZIP) ⬇️';
+  });
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+})();
+</script>
